@@ -264,6 +264,12 @@ public class HFRDataRetriever implements MDDataRetriever
 				Category newCat = new Category(Integer.parseInt(m.group(1)), m.group(2), m.group(3));
 				this.cats.put(newCat, null);
 			}
+			if (this.cats.isEmpty())
+			{
+				// Rien de parsé : on ne met pas en cache, pour retenter au prochain appel
+				this.cats = null;
+				throw new DataRetrieverException(context.getString(R.string.error_dr_cats), new Exception("No category found in page"));
+			}
 			Log.d(HFR4droidApplication.TAG, "New cats retrieved, let's serialize them...");
 			serializeCats();
 		}
@@ -529,7 +535,7 @@ public class HFRDataRetriever implements MDDataRetriever
 		{
 			URI uri = new URI(url);
 			HttpHead method = new HttpHead(uri);
-			method.setHeader("User-Agent", "Mozilla /4.0 (compatible; MSIE 6.0; Windows CE; IEMobile 7.6) Vodafone/1.0/SFR_v1615/1.56.163.8.39");
+			method.setHeader("User-Agent", HFR4droidApplication.getUserAgent());
 			HttpContext httpContext = new BasicHttpContext();
 			if (auth != null && auth.getCookies() != null && fakeCs != null)
 			{
@@ -1263,6 +1269,12 @@ public class HFRDataRetriever implements MDDataRetriever
 		finally
 		{
 			if (ois != null) try { ois.close(); } catch (IOException e) {} 
+		}
+		if (cats == null || cats.isEmpty())
+		{
+			// Cache vide (ex : page de challenge Cloudflare parsée par erreur), on l'ignore
+			cats = null;
+			return false;
 		}
 		Log.d(HFR4droidApplication.TAG, "Deserializing " + cats.keySet().size() + " categories");
 		return true;

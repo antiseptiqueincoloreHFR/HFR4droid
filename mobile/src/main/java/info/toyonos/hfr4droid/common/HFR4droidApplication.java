@@ -27,7 +27,6 @@ import android.os.AsyncTask;
 import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.ContextThemeWrapper;
-import android.webkit.WebView;
 import android.widget.Toast;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
@@ -101,7 +100,18 @@ public class HFR4droidApplication extends Application
 		if (new File(HFRAuthentication.OLD_COOKIES_FILE_NAME).exists()) new File(HFRAuthentication.OLD_COOKIES_FILE_NAME).delete();
 		profiles = new HashMap<String, Profile>();
 		isMonoCore = getNumCores() == 1;
-		userAgent = new WebView(this).getSettings().getUserAgentString();
+		// Cloudflare (mis en place fin 2026) challenge les clients qui se présentent comme un navigateur
+		// sans en avoir l'empreinte TLS : on s'identifie donc honnêtement comme une appli.
+		String version = "unknown";
+		try
+		{
+			version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+		}
+		catch (Exception e)
+		{
+			Log.w(TAG, "Unable to get version name", e);
+		}
+		userAgent = "HFR4droid/" + version + " (Android " + android.os.Build.VERSION.RELEASE + ")";
 	}
 
 	public HttpClientHelper getHttpClientHelper()
