@@ -29,8 +29,8 @@ android {
         free {
             dimension "HFR"
             applicationId "info.toyonos.hfr4droid"
-            versionCode 85
-            versionName "24.05.26"
+            versionCode 86
+            versionName "15.12.26"
         }
     }
     flavorDimensions 'HFR'
